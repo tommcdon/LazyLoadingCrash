@@ -1,4 +1,3 @@
-﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -34,11 +33,14 @@ namespace LazyLoadingCrash
                 options.MinimumSameSitePolicy = SameSiteMode.None;
             });
 
-            services.AddMvc().SetCompatibilityVersion(CompatibilityVersion.Version_2_1);
+            services.AddMvc(options => options.EnableEndpointRouting = false).SetCompatibilityVersion(CompatibilityVersion.Version_2_1);
 			
+            var connectionString = Configuration.GetConnectionString("DefaultConnection") 
+                ?? "Host=postgres;Database=lazyloading;Username=postgres;Password=rainmaking;";
+            
             services.AddDbContext<BloggingContext>(options => {
                 options.UseLazyLoadingProxies();
-                options.UseNpgsql("Host=localhost;Database=lazyloading;Username=postgres;Password=rainmaking;");
+                options.UseNpgsql(connectionString);
             });
         }
 
